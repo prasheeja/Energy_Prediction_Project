@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cost Summary</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+
+body{
+background: linear-gradient(135deg,#eaf0f8,#f6f9fc);
+font-family:"Segoe UI",sans-serif;
+}
+
+.wrapper{
+max-width:1100px;
+margin:40px auto;
+background:white;
+padding:35px;
+border-radius:14px;
+box-shadow:0 18px 40px rgba(0,0,0,0.08);
+}
+
+h2{
+color:#1e3a5f;
+margin-bottom:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.box{
+background:#f8fafc;
+border-left:6px solid #2563eb;
+padding:20px;
+border-radius:12px;
+}
+
+.box h3{
+color:#1e3a5f;
+margin-bottom:10px;
+}
+
+/* TABLE */
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th{
+background:#f1f6fc;
+color:#1e3a5f;
+padding:10px;
+text-align:center;
+}
+
+td{
+padding:10px;
+text-align:center;
+border-bottom:1px solid #e5e7eb;
+}
+
+/* BACK BUTTON */
+
+.back-btn{
+margin-top:30px;
+background:#2563eb;
+color:white;
+border:none;
+padding:12px 24px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.back-btn:hover{
+background:#1d4ed8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<h2>Cost Summary</h2>
+
+<div class="grid">
+
+<!-- DAILY TABLE -->
+
+<div class="box">
+
+<h3>Daily Energy Cost</h3>
+
+<table>
+
+<tr>
+<th>Date</th>
+<th>Energy</th>
+<th>Cost</th>
+</tr>
+
+{% for row in records %}
+
+<tr>
+<td>{{ row.date }}</td>
+<td>{{ row.energy }} kWh</td>
+<td>₹ {{ row.cost }}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+
+<!-- MONTHLY BAR CHART -->
+
+<div class="box">
+
+<h3>Monthly Cost</h3>
+
+<canvas id="monthlyChart" height="150"></canvas>
+
+</div>
+
+</div>
+
+<button onclick="history.back()" class="back-btn">
+← Back
+</button>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const months = {{ months | tojson }};
+const costs = {{ monthly_costs | tojson }};
+
+new Chart(document.getElementById("monthlyChart"),{
+
+type:"bar",
+
+data:{
+labels:months,
+datasets:[{
+data:costs,
+backgroundColor:"#2563eb"
+}]
+},
+
+options:{
+plugins:{legend:{display:false}},
+scales:{y:{beginAtZero:true}}
+}
+
+});
+
+</script>
+
+</body>
+</html>

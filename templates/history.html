@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Energy Usage History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% include "navbar.html" %}
+
+<div class="dashboard-wrapper">
+    <div class="overlay">
+        <div class="dashboard-card">
+
+            <h2>Energy Usage History</h2>
+
+            <table border="1" cellpadding="6">
+    <tr>
+        <th>Date</th>
+        <th>Total Energy (kWh)</th>
+        <th>Highest Energy Appliance</th>
+        <th>Recorded Time</th>
+    </tr>
+
+    {% for row in history %}
+    <tr>
+        <td>{{ row[0] }}</td>  <!-- date -->
+        <td>{{ row[1] }}</td>  <!-- total_energy -->
+        <td>{{ row[2] }}</td>  <!-- highest_appliance -->
+        <td>{{ row[3] }}</td>  <!-- created_at -->
+    </tr>
+    {% endfor %}
+</table>
+
+            <br>
+            <div class="history-actions">
+    <a href="/dashboard" class="btn-secondary">⬅ Back</a>
+   
+</div>
+
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

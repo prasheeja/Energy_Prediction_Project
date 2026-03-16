@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | Energy Predictor</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* ===== LAYOUT ===== */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            padding: 40px;
+            align-items: start;
+        }
+
+        .dashboard-home h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-home p {
+            color: #475569;
+            margin-bottom: 20px;
+        }
+
+        /* ===== CALENDAR ===== */
+        .calendar-panel {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .calendar-header button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .calendar-date {
+            background: #f1f5f9;
+            padding: 10px 0;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .calendar-date:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .calendar-date.today {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .modal-box {
+            background: white;
+            width: 420px;
+            border-radius: 16px;
+            padding: 20px 24px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .close-btn {
+            cursor: pointer;
+            font-size: 22px;
+        }
+
+        .modal-footer {
+            text-align: right;
+            margin-top: 15px;
+        }
+
+        .close-action {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .anomaly {
+            color: #d97706;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "navbar.html" %}
+
+<div class="dashboard-container">
+
+    <!-- LEFT SIDE -->
+    <div class="dashboard-home">
+        <h1>Welcome, {{ session['user'] }} 👋</h1>
+        <p>Manage your energy consumption efficiently</p>
+        <a href="/energy-input" class="primary-btn">
+            ⚡ Enter Energy Details
+        </a>
+    </div>
+
+    <!-- RIGHT SIDE CALENDAR -->
+    <div class="calendar-panel">
+        <h3>📅 Energy Calendar</h3>
+
+        <div class="calendar-header">
+            <button onclick="changeMonth(-1)">‹</button>
+            <span id="monthYear"></span>
+            <button onclick="changeMonth(1)">›</button>
+        </div>
+
+        <div class="calendar-grid" id="calendar"></div>
+    </div>
+
+</div>
+
+<!-- ===== MODAL ===== -->
+<div id="energyModal" class="modal-overlay hidden">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span>📅 Energy Usage Details</span>
+            <span class="close-btn" onclick="closeModal()">×</span>
+        </div>
+
+        <div id="modalContent"></div>
+
+        <div class="modal-footer">
+            <button class="close-action" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+let currentDate = new Date();
+
+function renderCalendar() {
+
+    const calendar = document.getElementById("calendar");
+    const monthYear = document.getElementById("monthYear");
+
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    monthYear.innerText =
+        currentDate.toLocaleString("default", { month: "long" }) + " " + year;
+
+    calendar.innerHTML = "";
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const totalDays = new Date(year, month + 1, 0).getDate();
+
+    const today = new Date();
+    const todayString =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+
+    const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+    // Day Names
+    days.forEach(d => {
+        calendar.innerHTML += `<div class="calendar-day">${d}</div>`;
+    });
+
+    // Empty spaces
+    for (let i = 0; i < firstDay; i++) {
+        calendar.innerHTML += `<div></div>`;
+    }
+
+    // Dates
+    for (let day = 1; day <= totalDays; day++) {
+
+        const fullDate =
+            year + "-" +
+            String(month + 1).padStart(2, "0") + "-" +
+            String(day).padStart(2, "0");
+
+        const isToday = fullDate === todayString ? "today" : "";
+
+        calendar.innerHTML +=
+            `<div class="calendar-date ${isToday}"
+                 data-date="${fullDate}">
+                 ${day}
+             </div>`;
+    }
+}
+
+function changeMonth(step) {
+    currentDate.setMonth(currentDate.getMonth() + step);
+    renderCalendar();
+}
+
+// 🔥 IMPORTANT: Event Delegation
+document.addEventListener("click", function(e) {
+
+    if (e.target.classList.contains("calendar-date")) {
+
+        const date = e.target.dataset.date;
+
+        fetch(`/dashboard/date/${date}`)
+        .then(response => response.json())
+        .then(data => {
+
+            const modal = document.getElementById("energyModal");
+            const content = document.getElementById("modalContent");
+
+            if (!data.found) {
+                content.innerHTML = "<p>No data available for this date.</p>";
+            } else {
+
+                let html = `
+                    <p><strong>Date:</strong> ${date}</p>
+                    <p><strong>Total Energy:</strong> ${data.total_energy} kWh</p>
+                    <table border="1" width="100%" style="margin-top:10px;">
+                        <tr>
+                            <th>Appliance</th>
+                            <th>Energy (kWh)</th>
+                        </tr>
+                `;
+
+                for (let appliance in data.appliances) {
+                    html += `
+                        <tr>
+                            <td>${appliance}</td>
+                            <td>${data.appliances[appliance]}</td>
+                        </tr>
+                    `;
+                }
+
+                html += "</table>";
+
+                if (data.anomaly) {
+                    html += `<p style="color:#d97706;font-weight:600;">
+                             ⚠️ Anomaly Detected
+                             </p>`;
+                }
+
+                content.innerHTML = html;
+            }
+
+            modal.classList.remove("hidden");
+        });
+    }
+});
+
+function closeModal() {
+    document.getElementById("energyModal").classList.add("hidden");
+}
+
+renderCalendar();
+
+</script>
+
+
+
+</body>
+</html>

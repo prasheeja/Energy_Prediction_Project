@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Insights | Energy Usage Dashboard</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: linear-gradient(180deg, #eef3f9, #e6edf6);
+            font-family: "Segoe UI", sans-serif;
+            margin: 0;
+            color: #1f2937;
+        }
+
+        .dashboard-wrapper {
+    max-width: 1200px;
+    margin: 20px auto 40px;
+    padding: 20px;
+}
+
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-header h2 {
+            color: #1e3a8a;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: #f9fbff;
+            border-radius: 14px;
+            padding: 22px 25px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            font-size: 18px;
+            color: #1e40af;
+            margin-bottom: 15px;
+        }
+
+        canvas {
+            max-height: 300px;
+        }
+
+        .note {
+            margin-top: 30px;
+            background: #e0e7ff;
+            padding: 16px 20px;
+            border-left: 5px solid #2563eb;
+            border-radius: 8px;
+            color: #1e3a8a;
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .back-btn {
+    display: inline-block;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+}
+
+.back-btn:hover {
+    opacity: 0.9;
+}
+.back-between {
+    margin: 30px 0 20px;
+    text-align: left;
+}
+
+    </style>
+</head>
+<body>
+
+{% include "navbar.html" %}
+<div style="height: 20px;"></div>
+
+<div class="dashboard-wrapper">
+
+    <!-- HEADER -->
+    <div class="dashboard-header">
+        <div>
+            <h2>📊 Energy Usage Insights</h2>
+            
+        </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="card-grid">
+
+        <!-- BAR CHART -->
+        <div class="card">
+            <h3>Daily Energy Consumption (kWh)</h3>
+            <canvas id="barChart"></canvas>
+        </div>
+
+        <!-- LINE CHART -->
+        <div class="card">
+            <h3>Energy Usage Trend</h3>
+            <canvas id="lineChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- NOTE -->
+    
+<!-- BACK BUTTON -->
+<!-- BACK BUTTON BETWEEN GRAPHS -->
+<div class="back-between">
+    <a href="/dashboard" class="back-btn">← Back</a>
+</div>
+
+
+</div>
+
+<script>
+    const dates = {{ dates | tojson }};
+    const energies = {{ energies | tojson }};
+
+    // BAR CHART
+    new Chart(document.getElementById("barChart"), {
+        type: "bar",
+        data: {
+            labels: dates,
+            datasets: [{
+                label: "Energy (kWh)",
+                data: energies,
+                backgroundColor: "#3b82f6"
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // LINE CHART
+    new Chart(document.getElementById("lineChart"), {
+        type: "line",
+        data: {
+            labels: dates,
+            datasets: [{
+                label: "Energy Trend (kWh)",
+                data: energies,
+                borderColor: "#2563eb",
+                backgroundColor: "rgba(37,99,235,0.1)",
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

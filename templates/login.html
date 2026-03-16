@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Energy Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+{% if error %}
+<script>
+    alert("{{ error }}");
+</script>
+{% endif %}
+
+{% if success %}
+<script>
+    alert("Account created successfully! Please login.");
+</script>
+{% endif %}
+
+<div class="auth-wrapper">
+
+    <!-- LEFT LOGIN PANEL -->
+    <div class="auth-left">
+        <h2>Login Account</h2>
+        <p class="auth-subtext">
+            Access your personalized energy dashboard
+        </p>
+
+        <form method="POST">
+            <input type="text" name="username" placeholder="Username" required>
+
+            <input type="password"
+                   name="password"
+                   placeholder="Password (min 8 characters)"
+                   minlength="6"
+                   required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p class="auth-link">
+            Don’t have an account?
+            <a href="/register">Create Account</a>
+        </p>
+    </div>
+
+    <!-- RIGHT IMAGE PANEL -->
+    <div class="auth-right">
+        <div class="auth-right-content">
+            <h2>Save Energy, Save Future 🌱</h2>
+            <p>
+                Track your energy usage, reduce waste,
+                and make smarter decisions for a sustainable tomorrow.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

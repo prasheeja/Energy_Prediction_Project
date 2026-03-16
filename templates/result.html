@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediction Result | Energy Predictor</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #eaf0f8, #f6f9fc);
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        .result-wrapper {
+    max-width: 1100px;   /* slightly smaller */
+    width: 90%;
+    margin: 35px auto;
+    padding: 32px 40px;  /* reduced padding */
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.08);
+}
+
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .header h2 {
+            font-size: 30px;
+            color: #1e3a5f;
+        }
+
+        .accuracy {
+            background: #e6f0ff;
+            color: #1e40af;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background: #f1f6fc;
+            color: #1e3a5f;
+            padding: 14px;
+            text-align: center;
+        }
+
+        td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        /* SUMMARY STRIP */
+        .summary-strip {
+            margin-top: 35px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .summary-box {
+            padding: 22px 25px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-left: 6px solid #2563eb;
+        }
+
+        .summary-box h4 {
+            color: #1e3a5f;
+            margin-bottom: 6px;
+        }
+
+        .summary-box p {
+            font-size: 22px;
+            font-weight: bold;
+            color: #111827;
+        }
+
+        /* ANOMALY */
+        .anomaly {
+            margin-top: 35px;
+            padding: 18px 24px;
+            background: #fff7db;
+            border-left: 6px solid #f59e0b;
+            border-radius: 10px;
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        /* SUGGESTIONS */
+        .suggestions {
+            margin-top: 25px;
+            padding: 22px 26px;
+            background: #f1f5f9;
+            border-radius: 12px;
+        }
+
+        .suggestions h3 {
+            color: #1e3a5f;
+            margin-bottom: 10px;
+        }
+
+        .suggestions ul {
+            padding-left: 22px;
+        }
+
+        /* ACTIONS */
+        .actions {
+            margin-top: 45px;
+            display: flex;
+            gap: 18px;
+        }
+
+        .back-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background: #1d4ed8;
+}
+
+    </style>
+</head>
+<body>
+
+<div class="result-wrapper">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>Prediction Result</h2>
+        <div class="accuracy">
+           Model Accuracy: {{ "%.2f"|format(accuracy * 100) }}%
+
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <table>
+        <tr>
+            <th>Appliance</th>
+            <th>Energy (kWh)</th>
+        </tr>
+        {% for row in appliance_results %}
+        <tr>
+            <td>{{ row.appliance }}</td>
+            <td>{{ row.energy }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <!-- SUMMARY -->
+    <div class="summary-strip">
+        <div class="summary-box">
+            <h4>Total Energy Consumption</h4>
+            <p>{{ prediction }} kWh</p>
+        </div>
+           <div class="summary-box">
+        <h4>Estimated Electricity Cost</h4>
+        <p>₹ {{ total_cost }}</p>
+        <small style="color:#64748b;">
+            Cost per unit: ₹ {{ cost_per_unit }} / kWh
+        </small>
+    </div>
+
+        <div class="summary-box">
+            <h4>Highest Energy Appliance</h4>
+            <p>{{ highest_appliance }} ({{ highest_energy }} kWh)</p>
+        </div>
+    </div>
+
+    <!-- ANOMALY -->
+    {% if anomaly_message %}
+    <div class="anomaly">
+        ⚠ {{ anomaly_message }}
+    </div>
+    {% endif %}
+
+    <!-- SUGGESTIONS -->
+    {% if anomaly_message %}
+    <div class="suggestions">
+        <h3>Energy-Saving Suggestions</h3>
+        <ul>
+            {% for tip in suggestions %}
+            <li>{{ tip }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- ACTIONS -->
+    <div class="actions">
+       <!-- BACK BUTTON -->
+<div style="margin-top: 40px;">
+    <button onclick="history.back()" class="back-btn">
+        ← Back
+    </button>
+</div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

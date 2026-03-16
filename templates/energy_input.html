@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Energy Input | AI Energy Predictor</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        
+        body {
+            background: linear-gradient(180deg, #eef3f9, #e6edf6);
+            font-family: "Segoe UI", sans-serif;
+            color: #010915;
+        }
+
+        .page-wrapper {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #1e3a8a;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 30px;
+        }
+
+        .panel {
+            background: #f9fbff;
+            border-radius: 14px;
+            padding: 28px 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #c7d2fe;
+            font-size: 15px;
+            background: #ffffff;
+            color: #111827;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .appliance-row {
+            display: grid;
+            grid-template-columns: 1.3fr 0.6fr 0.6fr 0.6fr 0.6fr 0.8fr;
+            gap: 10px;
+            margin-bottom: 14px;
+            animation: slideFade 0.4s ease;
+        }
+
+        @keyframes slideFade {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .add-btn {
+            margin-top: 10px;
+            background: transparent;
+            border: 2px dashed #2563eb;
+            color: #2563eb;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .add-btn:hover {
+            background: #e0e7ff;
+        }
+
+        .submit-area {
+            margin-top: 35px;
+            text-align: center;
+        }
+
+        .submit-btn {
+            padding: 12px 34px;
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 900px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+{% include "navbar.html" %}
+
+<div class="page-wrapper">
+
+    <h2>⚡ Energy Usage Input</h2>
+
+    <form method="POST" action="/predict">
+
+        <div class="form-grid">
+
+            <!-- LEFT PANEL -->
+            <div class="panel">
+                <div class="panel-title">📅 Date & Time</div>
+
+                <div class="field">
+                    <label>Date</label>
+                    <input type="date" name="date" required>
+                </div>
+
+                <div class="field">
+                    <label>Time Period</label>
+                    <select name="time_period">
+                        <option>Morning (6 AM – 12 PM)</option>
+                        <option>Afternoon (12 PM – 6 PM)</option>
+                        <option>Night (6 PM – 6 AM)</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Start Time</label>
+                    <input type="time" name="start_time" required>
+                </div>
+
+                <div class="field">
+                    <label>End Time</label>
+                    <input type="time" name="end_time">
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="panel">
+                <div class="panel-title">🔌 Appliance Usage</div>
+
+                <div class="appliance-row appliance-template">
+
+                    <select name="appliance[]">
+                        <option>Select</option>
+                        <option>TV</option>
+                        <option>Fan</option>
+                        <option>IronBox</option>
+                        <option>Grinder</option>
+                        <option>Mixi</option>
+                        <option>Light</option>
+                        <option>AC</option>
+                        <option>Refrigerator</option>
+                    </select>
+
+                    <input type="number" name="quantity[]" placeholder="Qty">
+                    <input type="number" name="hours[]" placeholder="Hrs">
+                    <input type="number" name="minutes[]" placeholder="Min">
+                    <input type="number" name="seconds[]" placeholder="Sec">
+                    <input type="number" name="star[]" placeholder="★">
+                </div>
+
+                <button type="button" class="add-btn">＋ Add Appliance</button>
+            </div>
+
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="submit-area">
+            <button type="submit" class="submit-btn" id="predictBtn" disabled>
+                Predict Energy
+            </button>
+            
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Enable button when required fields filled -->
+<script>
+    const inputs = document.querySelectorAll("input, select");
+    const btn = document.getElementById("predictBtn");
+
+    function checkInputs() {
+        let ok = true;
+        inputs.forEach(i => {
+            if (i.hasAttribute("required") && !i.value) ok = false;
+        });
+        btn.disabled = !ok;
+    }
+
+    inputs.forEach(i => i.addEventListener("input", checkInputs));
+</script>
+<script>
+    const addBtn = document.querySelector(".add-btn");
+    const panel = document.querySelector(".panel:last-child");
+    const template = document.querySelector(".appliance-template");
+
+    addBtn.addEventListener("click", () => {
+        const clone = template.cloneNode(true);
+
+        // Clear input values
+        clone.querySelectorAll("input, select").forEach(el => {
+            el.value = "";
+        });
+
+        // Insert before the Add button
+        panel.insertBefore(clone, addBtn);
+    });
+</script>
+
+</body>
+</html>

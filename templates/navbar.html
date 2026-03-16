@@ -1,0 +1,73 @@
+<style>
+    .navbar {
+        display: flex;
+        justify-content: space-between;   /* LEFT logo | RIGHT links */
+        align-items: center;
+        padding: 14px 30px;
+        background: #f9fbff;
+        border-bottom: 1px solid #e5e7eb;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    .logo {
+        font-size: 20px;
+        font-weight: 700;
+        color: #010717;
+    }
+
+    .logo span {
+        display: block;
+        font-size: 12px;
+        font-weight: 400;
+        color: #010a18;
+        margin-left: 24px;
+    }
+
+    .nav-links {
+        display: flex;
+        gap: 22px;
+        align-items: center;
+    }
+
+    .nav-links a {
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: 500;
+        color: #00040a;
+        padding-bottom: 4px;
+    }
+
+    .nav-links a:hover {
+        color: #2563eb;
+        border-bottom: 1px solid #2563eb;
+    }
+
+    .logout-btn {
+        background: #ef4444;
+        color: #ffffff !important;
+        padding: 6px 14px;
+        border-radius: 8px;
+    }
+
+    .logout-btn:hover {
+        background: #dc2626;
+        border-bottom: none;
+    }
+</style>
+
+<div class="navbar">
+    <!-- LEFT -->
+    <div class="logo">
+        ⚡ Energy Predictor
+        <span>Smart Energy. Smarter Decisions.</span>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="nav-links">
+        <a href="/dashboard">Home</a>
+        <a href="/history">History</a>
+        <a href="/insights">Insights</a>
+        <a href="/cost">Cost Summary</a>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+</div>
